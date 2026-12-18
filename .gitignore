@@ -1,0 +1,6 @@
+node_modules/
+.env
+output/
+tracker.csv
+resume.md
+vacancies/
