@@ -27,6 +27,8 @@ Run from the repo root: `resume.md`, `tracker.csv`, `output/` and `vacancies/` a
 - [src/agent.ts](src/agent.ts) — entry point. Runs a single `query()` loop with a system prompt that defines the whole workflow as numbered steps (fetch vacancy → read resume → match requirements → score → cover letter → write file → save to tracker → summary in Ukrainian). Behavior changes to the pipeline are mostly prompt edits here. It logs each `tool_use` block and prints the final `result` message.
 - [src/tracker.ts](src/tracker.ts) — an in-process SDK MCP server (`createSdkMcpServer`) named `tracker` exposing one tool, `save_to_tracker`, which appends a CSV row (creating the header if the file is missing). Errors are returned as `isError: true` tool results so the agent can react instead of crashing.
 
+- [src/hooks.ts](src/hooks.ts) — `onlyWriteToOutput`, a `PreToolUse` hook (matcher `Write`, `onFailure: "block"`) that denies any `Write` whose path doesn't resolve inside `<cwd>/output/`. `tracker.csv` is written by the tracker tool's own code, not by `Write`, so the hook doesn't affect it. If you allow `Edit` or other file-writing tools, extend the matcher and the hook.
+
 Wiring rules to keep in sync when adding tools:
 - Built-in tools must appear in both `tools` (what's available) and `allowedTools` (what runs without permission prompts).
 - Custom MCP tools are referenced as `mcp__<server name>__<tool name>` (e.g. `mcp__tracker__save_to_tracker`) and must be added to `allowedTools`; new tools go in the `tools` array of `trackerServer` or a new server registered under `mcpServers`.

@@ -2,6 +2,7 @@ import "dotenv/config";
 import { mkdirSync, appendFileSync } from "node:fs";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { trackerServer } from "./tracker.js";
+import { onlyWriteToOutput } from "./hooks.js";
 
 // Vacancy URL or path to a vacancy file
 const input = process.argv[2];
@@ -45,6 +46,10 @@ try {
         "mcp__tracker__save_to_tracker" // our custom tool: mcp__<server>__<tool>
       ],
       mcpServers: { tracker: trackerServer },
+      hooks: {
+        // Write may only create files in output/; if the hook itself fails, the write is blocked
+        PreToolUse: [{ matcher: "Write", hooks: [onlyWriteToOutput], onFailure: "block" }]
+      },
       maxTurns: 20, // guard against an endless loop
       abortController
     }

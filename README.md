@@ -58,6 +58,7 @@ Each run has limits, so the agent can't run for a long time, cost too much, or d
 | Time | 10 minutes | The run is cancelled |
 | Model | `claude-haiku-5-5` | Chosen because it's cheaper, and reading a vacancy, comparing it with a resume, and writing a short letter doesn't need a more powerful model |
 | Tools | `Read`, `Write`, `WebFetch`, `save_to_tracker` | The agent can't use other tools, such as running shell commands |
+| Writing files | Only inside `output/` | Any other write is blocked, and the agent is told why. Your `resume.md`, `tracker.csv` and the code can't be overwritten |
 
 A normal run takes far fewer than 20 turns. If you hit a limit, check the log file in `logs/` to see where the agent got stuck.
 
@@ -81,6 +82,8 @@ New rows get the status `new`. You can edit the file by hand (in Excel, Google S
 | `src/agent.ts` | Entry point: the agent's instructions and the tools it may use |
 | `src/tracker.ts` | The `save_to_tracker` tool, served as an in-process MCP server |
 | `src/tracker.test.ts` | Tests for the tracker tool |
+| `src/hooks.ts` | SDK hook that only lets the agent write inside `output/` |
+| `src/hooks.test.ts` | Tests for the hook |
 | `.claude/skills/push/SKILL.md` | The `/push` skill for Claude Code (see below) |
 
 Your personal files (`.env`, `resume.md`, `tracker.csv`, `output/`, `vacancies/`, `logs/`) are gitignored and stay on your machine.
