@@ -44,7 +44,26 @@ npx tsx src/agent.ts https://example.com/jobs/123
 npx tsx src/agent.ts vacancies/acme-backend.txt
 ```
 
-The agent prints each tool it uses while it works, then the final summary.
+The agent prints each tool it uses while it works, then the final summary, the cost of the run, and the number of turns.
+
+Every message from a run is also saved to `logs/run-<timestamp>.jsonl`, which helps when you need to see what the agent did.
+
+### Agent limits
+
+Each run has limits, so the agent can't run for a long time, cost too much, or do things it shouldn't:
+
+| Limit | Value | What happens when it's reached |
+|-------|-------|--------------------------------|
+| Turns | 20 | The run stops and prints `Error: error_max_turns` |
+| Time | 10 minutes | The run is cancelled |
+| Model | `claude-haiku-5-5` | Chosen because it's cheaper, and reading a vacancy, comparing it with a resume, and writing a short letter doesn't need a more powerful model |
+| Tools | `Read`, `Write`, `WebFetch`, `save_to_tracker` | The agent can't use other tools, such as running shell commands |
+
+A normal run takes far fewer than 20 turns. If you hit a limit, check the log file in `logs/` to see where the agent got stuck.
+
+`WebFetch` can only read public pages. For vacancies behind a login (for example, LinkedIn), copy the text into a file in `vacancies/` and pass the file path instead.
+
+You can change these values in `src/agent.ts`.
 
 ### The tracker
 
@@ -63,7 +82,7 @@ New rows get the status `new`. You can edit the file by hand (in Excel, Google S
 | `src/tracker.ts` | The `save_to_tracker` tool, served as an in-process MCP server |
 | `src/tracker.test.ts` | Tests for the tracker tool |
 
-Your personal files (`.env`, `resume.md`, `tracker.csv`, `output/`, `vacancies/`) are gitignored and stay on your machine.
+Your personal files (`.env`, `resume.md`, `tracker.csv`, `output/`, `vacancies/`, `logs/`) are gitignored and stay on your machine.
 
 ## Tests
 

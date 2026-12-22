@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { mkdirSync, appendFileSync } from "node:fs";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { trackerServer } from "./tracker.js";
 
@@ -22,31 +23,47 @@ Follow these steps:
 7. Call save_to_tracker with company, position, score and link.
 At the end, give a short summary in Ukrainian: score, main gaps, file name.`;
 
-for await (const message of query({
-  prompt: `Vacancy: ${input}`,
-  options: {
-    model: "claude-haiku-5-5",
-    systemPrompt,
-    tools: ["Read", "Write", "WebFetch"], // built-in tools available to the agent
-    allowedTools: [
-      "Read",
-      "Write",
-      "WebFetch",
-      "mcp__tracker__save_to_tracker" // our custom tool: mcp__<server>__<tool>
-    ],
-    mcpServers: { tracker: trackerServer },
-    maxTurns: 20 // guard against an endless loop
-  }
-})) {
-  // Show which tools the agent calls
-  if (message.type === "assistant") {
-    for (const block of message.message.content) {
-      if (block.type === "tool_use") console.log(`Tool: ${block.name}`);
+// Stop the run if it takes longer than 10 minutes
+const abortController = new AbortController();
+const timer = setTimeout(() => abortController.abort(), 10 * 60 * 1000);
+
+// Every message from the run is saved as one JSON line
+mkdirSync("logs", { recursive: true });
+const logFile = `logs/run-${Date.now()}.jsonl`;
+
+try {
+  for await (const message of query({
+    prompt: `Vacancy: ${input}`,
+    options: {
+      model: "claude-haiku-5-5",
+      systemPrompt,
+      tools: ["Read", "Write", "WebFetch"], // built-in tools available to the agent
+      allowedTools: [
+        "Read",
+        "Write",
+        "WebFetch",
+        "mcp__tracker__save_to_tracker" // our custom tool: mcp__<server>__<tool>
+      ],
+      mcpServers: { tracker: trackerServer },
+      maxTurns: 20, // guard against an endless loop
+      abortController
+    }
+  })) {
+    appendFileSync(logFile, JSON.stringify(message) + "\n");
+
+    // Show which tools the agent calls
+    if (message.type === "assistant") {
+      for (const block of message.message.content) {
+        if (block.type === "tool_use") console.log(`Tool: ${block.name}`);
+      }
+    }
+    // Final answer
+    if (message.type === "result") {
+      if (message.subtype === "success") console.log(`\n${message.result}`);
+      else console.log(`Error: ${message.subtype}`);
+      console.log(`Cost: $${message.total_cost_usd.toFixed(4)}, turns: ${message.num_turns}`);
     }
   }
-  // Final answer
-  if (message.type === "result") {
-    if (message.subtype === "success") console.log(`\n${message.result}`);
-    else console.log(`Error: ${message.subtype}`);
-  }
+} finally {
+  clearTimeout(timer);
 }

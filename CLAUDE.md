@@ -30,7 +30,7 @@ Run from the repo root: `resume.md`, `tracker.csv`, `output/` and `vacancies/` a
 Wiring rules to keep in sync when adding tools:
 - Built-in tools must appear in both `tools` (what's available) and `allowedTools` (what runs without permission prompts).
 - Custom MCP tools are referenced as `mcp__<server name>__<tool name>` (e.g. `mcp__tracker__save_to_tracker`) and must be added to `allowedTools`; new tools go in the `tools` array of `trackerServer` or a new server registered under `mcpServers`.
-- `maxTurns: 20` guards against runaway loops.
+- Run limits: `maxTurns: 20` and a 10-minute `AbortController` timeout. Each SDK message is appended to `logs/run-<timestamp>.jsonl` (gitignored). If you change a limit, update the "Agent limits" table in README.md too.
 
 ## Conventions
 
