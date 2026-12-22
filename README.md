@@ -81,6 +81,7 @@ New rows get the status `new`. You can edit the file by hand (in Excel, Google S
 | `src/agent.ts` | Entry point: the agent's instructions and the tools it may use |
 | `src/tracker.ts` | The `save_to_tracker` tool, served as an in-process MCP server |
 | `src/tracker.test.ts` | Tests for the tracker tool |
+| `.claude/skills/push/SKILL.md` | The `/push` skill for Claude Code (see below) |
 
 Your personal files (`.env`, `resume.md`, `tracker.csv`, `output/`, `vacancies/`, `logs/`) are gitignored and stay on your machine.
 
@@ -91,3 +92,15 @@ npm test
 ```
 
 Tests also run on GitHub Actions for every push and pull request.
+
+## Claude Code skill: `/push`
+
+If you work on this project with [Claude Code](https://claude.com/claude-code), type `/push` to commit and push your changes. Claude will:
+
+1. Run `git status`.
+2. Stop without committing if any personal files appear in the list (`.env`, `resume.md`, `tracker.csv`, `logs/`, `vacancies/`, `output/`).
+3. Read the changes and write a short commit message.
+4. Commit and push to the current branch.
+5. Show you the commit message and the branch.
+
+The skill only runs when you type `/push`; Claude won't start it by itself. It can only use `git status`, `git diff`, `git add`, `git commit` and `git push`.
