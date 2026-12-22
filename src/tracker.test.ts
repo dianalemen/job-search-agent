@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { saveToTracker } from "./tracker.js";
 
-// tracker.ts пише у "tracker.csv" відносно cwd, тому кожен тест працює у тимчасовій папці
+// tracker.ts writes "tracker.csv" relative to cwd, so each test runs in its own temp folder
 const originalCwd = process.cwd();
 let dir: string;
 
@@ -71,7 +71,7 @@ test("escapes commas and double quotes in text fields", async () => {
 });
 
 test("returns isError instead of throwing when the file cannot be written", async () => {
-  // Папка з назвою tracker.csv — appendFile впаде з EISDIR
+  // A folder named tracker.csv makes appendFile fail with EISDIR
   await mkdir(join(dir, "tracker.csv"));
 
   const result = await save({ company: "X", position: "Y", score: 1, link: "z" });

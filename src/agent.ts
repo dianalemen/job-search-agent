@@ -2,14 +2,14 @@ import "dotenv/config";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { trackerServer } from "./tracker.js";
 
-// Посилання або шлях до файлу з вакансією
+// Vacancy URL or path to a vacancy file
 const input = process.argv[2];
 if (!input) {
   console.log("Usage: npx tsx src/agent.ts <vacancy URL or file path>");
   process.exit(1);
 }
 
-// Інструкції агенту: роль і кроки
+// Agent instructions: role and steps
 const systemPrompt = `You are a job search assistant for a software developer.
 Follow these steps:
 1. Get the vacancy text. If the input is a URL, use WebFetch. If it is a file path, use Read.
@@ -27,24 +27,24 @@ for await (const message of query({
   options: {
     model: "claude-haiku-5-5",
     systemPrompt,
-    tools: ["Read", "Write", "WebFetch"], // вбудовані інструменти, доступні агенту
+    tools: ["Read", "Write", "WebFetch"], // built-in tools available to the agent
     allowedTools: [
       "Read",
       "Write",
       "WebFetch",
-      "mcp__tracker__save_to_tracker" // наш інструмент: mcp__<сервер>__<інструмент>
+      "mcp__tracker__save_to_tracker" // our custom tool: mcp__<server>__<tool>
     ],
     mcpServers: { tracker: trackerServer },
-    maxTurns: 20 // захист від нескінченного циклу
+    maxTurns: 20 // guard against an endless loop
   }
 })) {
-  // Показуємо, які інструменти викликає агент
+  // Show which tools the agent calls
   if (message.type === "assistant") {
     for (const block of message.message.content) {
       if (block.type === "tool_use") console.log(`Tool: ${block.name}`);
     }
   }
-  // Фінальна відповідь
+  // Final answer
   if (message.type === "result") {
     if (message.subtype === "success") console.log(`\n${message.result}`);
     else console.log(`Error: ${message.subtype}`);

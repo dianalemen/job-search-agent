@@ -35,6 +35,6 @@ Wiring rules to keep in sync when adding tools:
 ## Conventions
 
 - ESM (`"type": "module"`): local imports use the `.js` extension even for `.ts` sources (`./tracker.js`).
-- Code comments are written in Ukrainian; the agent's final summary is in Ukrainian, while the cover letter is in simple (B1) English and must use only facts from `resume.md`.
+- Code comments are written in English; the agent's final summary is in Ukrainian, while the cover letter is in simple (B1) English and must use only facts from `resume.md`.
 - Personal/generated data is gitignored: `.env`, `resume.md`, `tracker.csv`, `output/`, `vacancies/`.
 - Known quirk: output filenames depend on how the model capitalizes the company name, so the same company can produce differently cased files (e.g. `Ciklum-…md` and `ciklum-…md`), and re-running the same vacancy appends a duplicate tracker row.

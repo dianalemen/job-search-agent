@@ -4,7 +4,7 @@ import { appendFile, access } from "node:fs/promises";
 
 const FILE = "tracker.csv";
 
-// Лапки навколо тексту, щоб коми в назвах не ламали CSV
+// Wrap text in quotes so commas in names don't break the CSV
 const csv = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
 export const saveToTracker = tool(
@@ -18,7 +18,7 @@ export const saveToTracker = tool(
   },
   async (args) => {
     try {
-      // Якщо файлу ще немає, створюємо його із заголовками
+      // If the file doesn't exist yet, create it with a header row
       try {
         await access(FILE);
       } catch {
@@ -31,7 +31,7 @@ export const saveToTracker = tool(
 
       return { content: [{ type: "text", text: `Saved ${args.company} to ${FILE}` }] };
     } catch (error) {
-      // Агент побачить цю помилку і зможе на неї зреагувати
+      // The agent will see this error and can react to it
       return {
         content: [{ type: "text", text: `Could not save to tracker: ${String(error)}` }],
         isError: true
@@ -40,7 +40,7 @@ export const saveToTracker = tool(
   }
 );
 
-// Сервер з нашими інструментами. Назва "tracker" дає ім'я mcp__tracker__save_to_tracker
+// Server with our tools. The name "tracker" gives the tool name mcp__tracker__save_to_tracker
 export const trackerServer = createSdkMcpServer({
   name: "tracker",
   version: "1.0.0",
