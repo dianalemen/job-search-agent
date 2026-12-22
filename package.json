@@ -1,8 +1,7 @@
 {
   "name": "job-search-agent",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "CLI agent built on the Claude Agent SDK that scores a job vacancy against your resume, writes a cover letter, and logs it to a CSV tracker",
   "scripts": {
     "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
